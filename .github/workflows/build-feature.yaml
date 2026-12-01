@@ -1,23 +1,36 @@
 name: build and test feature branch
 on:
-  push:
-    branches:
-      - feature/*
+  pull_request:
+    branches: [ develop ]
+    types: [ opened, reopened ]
 jobs: 
   build-feature:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - name: pull and checkout from git repository
+      # para descargar codigo
+      - uses: actions/checkout@v3 
+        with:
+          # para descargar codigo de una rama en concreto
+          ref: ${{ github.event.pull_request.head.sha }}
 
+      - name: pull and checkout from git repository
         run: |
            echo "pulling and checking out from git repository"
 
       - name: setup java 17 
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin' # See 'Supported distributions' for available options
+          distribution: 'temurin'
           java-version: '17'
+
+      # cachear las librerias y asi ya tenerlas
+      - name: Cache Maven dependencies
+        uses: actions/cache@v2
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
 
       - name: build with maven
         run: |
