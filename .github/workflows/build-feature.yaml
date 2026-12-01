@@ -1,30 +1,73 @@
 name: build and test feature branch
 on:
-  push:
-    branches:
-      - feature/*
+  pull_request:
+    branches: [ develop ]
+    types: [ opened, reopened ]
 jobs: 
   build-feature:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - name: pull and checkout from git repository
+      # para descargar codigo
+      - uses: actions/checkout@v3 
+        with:
+          # para descargar codigo de una rama en concreto
+          ref: ${{ github.event.pull_request.head.sha }}
 
+      - name: pull and checkout from git repository
         run: |
            echo "pulling and checking out from git repository"
 
       - name: setup java 17 
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin' # See 'Supported distributions' for available options
+          distribution: 'temurin'
           java-version: '17'
+
+      # cachear las librerias y asi ya tenerlas
+      - name: Cache Maven dependencies
+        uses: actions/cache@v2
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
 
       - name: build with maven
         run: |
           mvn clean install
           echo "build with maven"
 
+  merge-feature-into-develop:
+    runs-on: ubuntu-latest
+    needs: build-feature
+    if: ${{ success() }}
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # 1- Descargar codigo fuente
+      - uses: actions/checkout@v3
+        with:
+          #Descargar el codigo  de la rama (develop)
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
 
+      # 2- Mergear a la rama development
+      - name: Merge to development branch
+        if: ${{ success() }}
+        run: |
+          git config --global user.email "EMAIL-OF-WORKFLOW@USER"
+          git config --global user.name "WORKFLOW-USER" 
+          #Using -m "mesage" on merge command ins mandatori here in order to avoid open a text editor to write a commit message
+          git merge --no-ff --verbose origin/${{ github.event.pull_request.head.ref }} -m "Merge pull request #${{ github.event.number }}"
+      
+      # 3- Push de los cambios tras el merge
+      - name: Push changes after merge
+        if: ${{ success() }}
+        uses: ad-m/github-push-action@master
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          branch: ${{ github.base_ref }}
 
     
       
