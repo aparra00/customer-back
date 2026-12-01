@@ -37,7 +37,37 @@ jobs:
           mvn clean install
           echo "build with maven"
 
+  merge-feature-into-develop:
+    runs-on: ubuntu-latest
+    needs: build-feature
+    if: ${{ success() }}
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # 1- Descargar codigo fuente
+      - uses: actions/checkout@v3
+        with:
+          #Descargar el codigo  de la rama (develop)
+          ref: ${{ github.base_ref }}
+          fetch-depth: 0
 
+      # 2- Mergear a la rama development
+      - name: Merge to development branch
+        if: ${{ success() }}
+        run: |
+          git config --global user.email "EMAIL-OF-WORKFLOW@USER"
+          git config --global user.name "WORKFLOW-USER" 
+          #Using -m "mesage" on merge command ins mandatori here in order to avoid open a text editor to write a commit message
+          git merge --no-ff --verbose origin/${{ github.event.pull_request.head.ref }} -m "Merge pull request #${{ github.event.number }}"
+      
+      # 3- Push de los cambios tras el merge
+      - name: Push changes after merge
+        if: ${{ success() }}
+        uses: ad-m/github-push-action@master
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          branch: ${{ github.base_ref }}
 
     
       
