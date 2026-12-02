@@ -1,4 +1,4 @@
-package org.sotobotero.cutomer;
+package org.aparra00.customer;
 
 import static org.mockito.Mockito.when;
 import java.util.ArrayList;
@@ -9,9 +9,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.sotobotero.customer.controller.CustomerController;
-import org.sotobotero.customer.entities.Customer;
-import org.sotobotero.customer.repository.CustomerRepository;
+import org.aparra00.customer.controller.CustomerController;
+import org.aparra00.customer.entities.Customer;
+import org.aparra00.customer.repository.CustomerRepository;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;

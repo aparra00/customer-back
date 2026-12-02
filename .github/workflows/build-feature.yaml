@@ -45,14 +45,14 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      # 1- Descargar codigo fuente
+      # 1 - Descargar codigo fuente
       - uses: actions/checkout@v3
         with:
           #Descargar el codigo  de la rama (develop)
           ref: ${{ github.base_ref }}
           fetch-depth: 0
 
-      # 2- Mergear a la rama development
+      # 2 - Mergear a la rama development
       - name: Merge to development branch
         if: ${{ success() }}
         run: |
@@ -61,7 +61,7 @@ jobs:
           #Using -m "mesage" on merge command ins mandatori here in order to avoid open a text editor to write a commit message
           git merge --no-ff --verbose origin/${{ github.event.pull_request.head.ref }} -m "Merge pull request #${{ github.event.number }}"
       
-      # 3- Push de los cambios tras el merge
+      # 3 - Push de los cambios tras el merge
       - name: Push changes after merge
         if: ${{ success() }}
         uses: ad-m/github-push-action@master
@@ -69,5 +69,12 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           branch: ${{ github.base_ref }}
 
-    
-      
+      # 4 - Llamar a publish-jar-as-artifact
+      - name: trigger deploy artifact
+        if: success()
+        uses: peter-evans/repository-dispatch@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          event-type: publish-artifact.event
+          client-payload: '{ "base_branch": "${{ github.base_ref }}" }'

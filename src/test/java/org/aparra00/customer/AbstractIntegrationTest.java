@@ -1,4 +1,4 @@
-package org.sotobotero.cutomer;
+package org.aparra00.customer;
 
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;

@@ -1,6 +1,6 @@
-package org.sotobotero.customer.repository;
+package org.aparra00.customer.repository;
 
-import org.sotobotero.customer.entities.Customer;
+import org.aparra00.customer.entities.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 

@@ -1,4 +1,4 @@
-package org.sotobotero.customer.entities;
+package org.aparra00.customer.entities;
 
 
 import jakarta.persistence.Entity;
